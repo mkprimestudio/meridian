@@ -7,7 +7,7 @@
 <p>
   <a href="https://github.com/mkprimestudio/meridian"><img src="https://img.shields.io/badge/source-GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="Source on GitHub"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22C55E?style=for-the-badge" alt="License: MIT"></a>
-  <a href="https://github.com/mkprimestudio/meridian/releases/latest"><img src="https://img.shields.io/badge/APK-v1%2E0%2E0%20%C2%B7%2041%20KB-0F172A?style=for-the-badge&logo=android&logoColor=3DDC84" alt="Android APK, v1.0.0, 41 KB"></a>
+  <a href="https://github.com/mkprimestudio/meridian/releases/latest"><img src="https://img.shields.io/badge/APK-v1%2E1%2E0%20%C2%B7%206%2E5%20MB-0F172A?style=for-the-badge&logo=android&logoColor=3DDC84" alt="Android APK, v1.1.0, 6.5 MB"></a>
 </p>
 
 </div>
@@ -15,7 +15,7 @@
 Meridian draws a 24-hour grid across the cities in a call: green where a city is at work (9am to 5pm), amber for early or late, dark for the middle of the night.
 Then it names the hours where everyone is awake, or, when there are none, the closest thing to it. It is one small Android app with no permissions at all.
 
-![Meridian](screenshot.png)
+![Meridian](docs/screenshot-1.png)
 
 ## Who it's for
 
@@ -32,13 +32,13 @@ Then it names the hours where everyone is awake, or, when there are none, the cl
 
 ## Install
 
-1. Download `meridian-1.0.0.apk` (41 KB) from [Releases](https://github.com/mkprimestudio/meridian/releases/latest).
+1. Download `meridian-1.1.0.apk` (6.5 MB) from [Releases](https://github.com/mkprimestudio/meridian/releases/latest).
 2. Open it on the phone and allow installing from that source when Android asks.
 3. Install, open, add your cities.
 
 Requires Android 7.0 (API 24) or newer. No permissions at all, not even internet.
 
-## Not in 1.0.0 (honestly)
+## Not in 1.1.0 (honestly)
 
 - No custom date picker: the grid always shows **today**, in the first city's zone.
 - No city search: the list is the 14 presets above.
@@ -50,36 +50,32 @@ Requires Android 7.0 (API 24) or newer. No permissions at all, not even internet
 Requirements: JDK 17, Android SDK with `build-tools;34.0.0` and `platforms;android-34`.
 
 ```bash
-./build.sh                                                                 # unsigned
-KS=/path/to/key.jks ALIAS=alias KS_PASS_FILE=/path/to/password ./build.sh  # signed
+git clone https://github.com/mkprimestudio/meridian.git
+cd meridian
+gradle assembleDebug   # Gradle 8.7 + JDK 17
 ```
 
-No Gradle, no AndroidX, no dependency downloads: `aapt2` -> `javac` -> `d8` -> `zipalign` -> `apksigner`.
+Kotlin + Jetpack Compose (Material 3). The time-zone maths stayed plain Java, so it still runs on a desktop JVM.
 
 ### Tests
 
-All the time-zone maths is plain Java (`src/app/meridian/Zones.java`), tested on a desktop JVM against the real tz database: 27 checks covering summer and winter offsets, the 2026-03-29 DST switch, half-hour and 45-minute zones, the Cairo/London/New York window, a 19-hour Auckland-Los Angeles gap that still leaves three hours, and empty input.
+All the time-zone maths is plain Java (`app/src/main/java/app/meridian/Zones.java`), tested on a desktop JVM against the real tz database: summer and winter offsets, half-hour and 45-minute zones, the Cairo/London/New York window, the distant-cities fallback, and the hour labels.
 
 ```bash
-javac -d out src/app/meridian/Zones.java tests/ZonesTest.java
-java -cp out ZonesTest
+gradle test
 ```
 
-The screen is tested with Robolectric, which starts the real activity and renders the grid with Android's graphics stack:
-
-```bash
-cd uitest && gradle test
-```
+The screen is rendered with Robolectric, which draws the Compose tree with Android's graphics stack — both screenshots above are those renders.
 
 ## What was and was not tested
 
-- **Tested:** 27 JVM checks on the time-zone maths, and Robolectric renders the grid (the screenshot above is that render).
-- **Checked statically:** manifest (`app.meridian`, versionCode 1, minSdk 24, targetSdk 34, no permissions), launcher activity, signature (v2 + v3 via `apksigner verify`).
+- **Tested:** 8 JVM tests on the time-zone maths, and Robolectric renders the grid with three and four cities (both screenshots above are those renders).
+- **Checked statically:** manifest (`app.meridian`, versionCode 2, versionName 1.1.0, minSdk 24, targetSdk 34, no permissions) via `aapt2 dump badging`.
 - **Not tested:** installation on a physical device, because the build machine has no emulator. Everything the app does is arithmetic plus drawing, so the risk is low, but the first launch is yours.
 
 ## Privacy
 
-No permissions in the manifest, no `INTERNET`, no analytics, no third-party libraries. Nothing is stored: the city list lives in memory for the session, and `android:allowBackup="false"`.
+No permissions in the manifest, no `INTERNET`, no analytics, no network code. The UI uses Jetpack Compose, which ships inside the app; nothing calls out. Nothing is stored: the city list lives in memory for the session, and `android:allowBackup="false"`.
 
 ## License
 
